@@ -274,3 +274,59 @@ if __name__ == "__main__":
             time.sleep(0.4)  # Velocidade da simulação
     except KeyboardInterrupt:
         print("\n\n🏭 Simulação industrial interrompida com sucesso!")
+
+class AutomatedPainter(BaseMachine):
+    """Aplica pintura eletrostática e acabamento ao produto."""
+
+    def __init__(self, name="3.5. Cabine de Pintura UV"):
+        super().__init__(name, cycle_time=2, breakdown_chance=0.03)
+
+    def process(self, item: Product):
+        item.value += 120.0
+        item.quality = min(100.0, item.quality + 10.0)  # Melhora a qualidade do acabamento
+        item.add_step("Pintura e Acabamento UV Aplicados")
+
+class ReworkStation(BaseMachine):
+    """Tenta corrigir peças defeituosas para evitar que virem sucata."""
+
+    def __init__(self, name="3.8. Célula de Retrabalho"):
+        super().__init__(name, cycle_time=5, breakdown_chance=0.04)
+
+    def process(self, item: Product):
+        if item.defective:
+            # 70% de chance de conseguir consertar a peça
+            if random.random() < 0.70:
+                item.defective = False
+                item.quality = 75.0  # Recupera a qualidade parcial
+                item.value += 50.0
+                item.add_step("Defeito Corrigido no Retrabalho")
+            else:
+                item.add_step("Falha na Tentativa de Retrabalho")
+        else:
+            item.add_step("Inspeção Passiva (Sem Defeitos)")
+
+class LaserEngraver(BaseMachine):
+    """Grava QR Code e chip RFID para rastreabilidade de lote."""
+
+    def __init__(self, name="1.5. Gravadora RFID/QR Code"):
+        super().__init__(name, cycle_time=1, breakdown_chance=0.01)
+
+    def process(self, item: Product):
+        item.value += 30.0
+        item.add_step(f"QR Code/RFID Gravado [Lote #{random.randint(100, 999)}]")
+
+class FactoryFloor:
+
+    def __init__(self):
+        # Linha de montagem atualizada com as novas máquinas
+        self.machines = [
+            ExtractorUnit(),
+            LaserCutter(),
+            RoboticWelder(),
+            AutomatedPainter(),  # <-- Nova máquina inserida aqui
+            QualityControlAI(),
+            PackagingUnit(),
+        ]
+        self.warehouse = []
+        self.scrap_heap = []
+        self.total_revenue = 0.0
